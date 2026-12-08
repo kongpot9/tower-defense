@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>카드 러시 — 구예준 STUDIO</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    background: #14213d; color: #fff; user-select: none; overflow: hidden;
+  }
+  #app { max-width: 520px; height: 100%; margin: 0 auto; display: flex; flex-direction: column; padding: 8px; gap: 6px; }
+  .hidden { display: none !important; }
+
+  /* 시작 · 결과 화면 */
+  .screen { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; overflow-y: auto; }
+  h1 { font-size: 40px; margin: 0; }
+  .sub { opacity: .7; font-size: 14px; margin-top: -8px; }
+  .btn {
+    border: 0; border-radius: 14px; padding: 14px 26px; font-size: 20px; font-weight: 800;
+    color: #14213d; background: #fca311; box-shadow: 0 4px 0 #b36f00; cursor: pointer;
+  }
+  .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #b36f00; }
+  .btn.alt { background: #e5e5e5; box-shadow: 0 4px 0 #8d8d8d; }
+  .row { display: flex; gap: 12px; }
+  .rules { background: #1f3260; border-radius: 14px; padding: 10px 14px; font-size: 14px; text-align: left; width: 100%; }
+  .rules div { padding: 3px 0; }
+  .tag { font-size: 11px; border-radius: 6px; padding: 1px 6px; margin-left: 4px; font-weight: 700; }
+  .t-collect { background: #2a9d8f; } .t-monster { background: #c1121f; } .t-magic { background: #7b2cbf; }
+
+  /* 게임 화면 */
+  #game { flex: 1; display: flex; flex-direction: column; gap: 6px; min-height: 0; }
+  .side { background: #1f3260; border-radius: 14px; padding: 8px 10px; }
+  .side.turn { outline: 3px solid #fca311; }
+  .head { display: flex; justify-content: space-between; align-items: center; font-weight: 800; }
+  .score { font-size: 26px; color: #fca311; }
+  .field { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; min-height: 34px; }
+  .chip { background: #14213d; border-radius: 10px; padding: 5px 9px; font-size: 16px; font-weight: 700; }
+  .chip small { opacity: .6; font-weight: 400; }
+  .empty { opacity: .4; font-size: 13px; padding: 6px 0; }
+
+  #mid { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  #clock { font-size: 34px; font-weight: 900; font-variant-numeric: tabular-nums; }
+  #clock.hurry { color: #ff5d5d; }
+  #turnInfo { font-size: 14px; font-weight: 700; color: #fca311; height: 18px; }
+  #log { flex: 1; min-height: 0; width: 100%; overflow-y: auto; font-size: 13px; opacity: .85; text-align: center; }
+  #log div { padding: 1px 0; }
+  #log div:first-child { font-size: 15px; font-weight: 700; opacity: 1; }
+
+  #hand { display: flex; gap: 5px; justify-content: center; padding: 4px 0 2px; min-height: 104px; }
+  .card {
+    flex: 1 1 0; max-width: 72px; min-width: 0; height: 98px; border-radius: 10px; background: #fff; color: #14213d;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    border: 3px solid #2a9d8f; cursor: pointer; transition: transform .12s;
+  }
+  .card.monster { border-color: #c1121f; } .card.magic { border-color: #7b2cbf; }
+  .card .emo { font-size: 30px; line-height: 1; }
+  .card .nm { font-size: 12px; font-weight: 800; }
+  .card .ds { font-size: 9px; opacity: .7; text-align: center; padding: 0 2px; line-height: 1.15; }
+  .card.sel { transform: translateY(-12px); box-shadow: 0 0 0 3px #fca311; }
+  .card.off { opacity: .45; }
+  .pop { animation: pop .35s; }
+  @keyframes pop { 0% { transform: scale(1.25); } 100% { transform: scale(1); } }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <div id="start" class="screen">
+    <h1>🃏 카드 러시</h1>
+    <div class="sub">구예준 STUDIO · 시간 안에 점수를 더 많이!</div>
+    <div class="rules" id="rules"></div>
+    <div class="row">
+      <button class="btn" data-min="5">5분 게임</button>
+      <button class="btn" data-min="8">8분 게임</button>
+    </div>
+  </div>
+
+  <div id="game" class="hidden">
+    <div class="side" id="sideAi">
+      <div class="head"><span>🤖 상대 <small id="aiHand"></small></span><span class="score" id="aiScore">0</span></div>
+      <div class="field" id="aiField"></div>
+    </div>
+    <div id="mid">
+      <div id="clock">5:00</div>
+      <div id="turnInfo"></div>
+      <div id="log"></div>
+    </div>
+    <div class="side" id="sideMe">
+      <div class="head"><span>🙂 나</span><span class="score" id="meScore">0</span></div>
+      <div class="field" id="meField"></div>
+    </div>
+    <div id="hand"></div>
+  </div>
+
+  <div id="end" class="screen hidden">
+    <h1 id="endTitle"></h1>
+    <div id="endScore" style="font-size:28px;font-weight:800"></div>
+    <div class="row">
+      <button class="btn" id="again">다시 하기</button>
+      <button class="btn alt" id="home">처음으로</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   카드 목록 — 여기만 고치면 카드를 추가·수정할 수 있다.
+   type : collect(수집) / monster(몬스터) / magic(마법)
+   need : 수집 카드가 몇 장 모이면 점수가 되는지
+   pts  : 그때 얻는 점수
+   w    : 뽑힐 확률 (클수록 자주 나옴)
+   ============================================================ */
+const CARDS = {
+  flower: { emo: '🌸', name: '꽃',   type: 'collect', need: 5, pts: 1, w: 40, desc: '5장 모으면 1점' },
+  star:   { emo: '⭐', name: '별',   type: 'collect', need: 3, pts: 1, w: 14, desc: '3장 모으면 1점' },
+  joker:  { emo: '🃏', name: '조커', type: 'monster', w: 8,  desc: '손의 다른 카드를 복사' },
+  wolf:   { emo: '🐺', name: '늑대', type: 'monster', w: 10, desc: '상대 수집 카드 2장 먹기' },
+  thief:  { emo: '🦝', name: '도둑', type: 'monster', w: 8,  desc: '상대 수집 카드 1장 훔치기' },
+  magic:  { emo: '✨', name: '마법', type: 'magic',   w: 12, desc: '카드 2장 드로우' },
+  shield: { emo: '🛡️', name: '방패', type: 'magic',   w: 8,  desc: '몬스터 공격 1번 막기' },
+};
+const START_HAND = 4, MAX_HAND = 7, TURN_SEC = 15, AI_DELAY = 1100;
+const TYPE_KO = { collect: '수집', monster: '몬스터', magic: '마법' };
+const COLLECT = Object.keys(CARDS).filter(k => CARDS[k].type === 'collect');
+
+const $ = id => document.getElementById(id);
+let G = null, tick = null, aiTimer = null, lastMin = 5;
+
+function drawCard() {
+  const total = Object.values(CARDS).reduce((s, c) => s + c.w, 0);
+  let r = Math.random() * total;
+  for (const k in CARDS) { r -= CARDS[k].w; if (r < 0) return k; }
+  return 'flower';
+}
+function newPlayer(name) {
+  const p = { name, score: 0, hand: [], field: {}, shield: 0 };
+  COLLECT.forEach(k => p.field[k] = 0);
+  for (let i = 0; i < START_HAND; i++) p.hand.push(drawCard());
+  return p;
+}
+function draw(p, n) { for (let i = 0; i < n && p.hand.length < MAX_HAND; i++) p.hand.push(drawCard()); }
+function log(msg) { const d = document.createElement('div'); d.textContent = msg; $('log').prepend(d); }
+
+function startGame(min) {
+  lastMin = min;
+  G = { me: newPlayer('나'), ai: newPlayer('상대'), left: min * 60, turn: 'me', turnLeft: TURN_SEC, sel: -1, over: false };
+  $('log').innerHTML = '';
+  show('game');
+  log('게임 시작! 카드를 눌러서 내세요');
+  draw(G.me, 1);
+  clearInterval(tick); clearTimeout(aiTimer);
+  tick = setInterval(onTick, 1000);
+  render();
+}
+function onTick() {
+  if (G.over) return;
+  if (--G.left <= 0) return endGame();
+  if (G.turn === 'me' && --G.turnLeft <= 0) {      // 시간 끌기 방지: 자동으로 한 장 냄
+    const i = G.me.hand.findIndex(k => k !== 'joker');
+    play('me', i < 0 ? 0 : i, null);
+  }
+  renderClock();
+}
+
+/* 카드 한 장 내기. copyKey: 조커가 복사할 카드 */
+function play(who, idx, copyKey) {
+  if (G.over || G.turn !== who) return;
+  const p = G[who], foe = G[who === 'me' ? 'ai' : 'me'];
+  let key = p.hand.splice(idx, 1)[0];
+  if (key === 'joker') {
+    key = copyKey && copyKey !== 'joker' ? copyKey : 'flower';
+    log(`${p.name}: 🃏 조커가 ${CARDS[key].emo} ${CARDS[key].name}(으)로 변신!`);
+  }
+  effect(key, p, foe);
+  G.sel = -1;
+  G.turn = who === 'me' ? 'ai' : 'me';
+  G.turnLeft = TURN_SEC;
+  draw(G[G.turn], 1);
+  render();
+  if (G.turn === 'ai') aiTimer = setTimeout(aiPlay, AI_DELAY);
+}
+
+function effect(key, p, foe) {
+  const c = CARDS[key];
+  if (c.type === 'collect') {
+    addCollect(p, key, 1);
+    log(`${p.name}: ${c.emo} ${c.name}`);
+  } else if (key === 'magic') {
+    draw(p, 2); log(`${p.name}: ✨ 마법! 카드 2장 드로우`);
+  } else if (key === 'shield') {
+    p.shield++; log(`${p.name}: 🛡️ 방패를 세웠다`);
+  } else if (key === 'wolf' || key === 'thief') {
+    if (foe.shield > 0) { foe.shield--; return log(`${p.name}: ${c.emo} ${c.name} → 🛡️ 방패에 막혔다!`); }
+    const n = key === 'wolf' ? 2 : 1;
+    let got = '';
+    for (let i = 0; i < n; i++) {
+      const t = richest(foe);
+      if (!t) break;
+      foe.field[t]--; got += CARDS[t].emo;
+      if (key === 'thief') addCollect(p, t, 1);
+    }
+    log(got ? `${p.name}: ${c.emo} ${c.name}${key === 'wolf' ? '가' : '이'} ${got} ${key === 'wolf' ? '먹어치웠다' : '훔쳤다'}!`
+            : `${p.name}: ${c.emo} ${c.name}… 가져갈 게 없다`);
+  }
+}
+function addCollect(p, key, n) {
+  p.field[key] += n;
+  const c = CARDS[key];
+  while (p.field[key] >= c.need) {
+    p.field[key] -= c.need; p.score += c.pts;
+    log(`🎉 ${p.name}: ${c.emo}×${c.need} 완성! +${c.pts}점`);
+    p.scored = true;
+  }
+}
+/* 완성에 가장 가까운(가장 아까운) 수집 카드 종류 */
+function richest(p) {
+  let best = null, bv = 0;
+  for (const k of COLLECT) { const v = p.field[k] / CARDS[k].need; if (p.field[k] > 0 && v > bv) { bv = v; best = k; } }
+  return best;
+}
+
+/* ---------- 컴퓨터 상대 ---------- */
+function aiValue(key) {
+  const p = G.ai, foe = G.me, c = CARDS[key];
+  const foeHas = COLLECT.reduce((s, k) => s + foe.field[k], 0);
+  if (c.type === 'collect') return p.field[key] + 1 >= c.need ? 100 : 20 + (p.field[key] + 1) / c.need * 20;
+  if (key === 'wolf')  return foe.shield ? 12 : foeHas >= 2 ? 45 + foeHas * 3 : foeHas ? 22 : 1;
+  if (key === 'thief') return foe.shield ? 12 : foeHas ? 42 + foeHas * 2 : 1;
+  if (key === 'magic') return p.hand.length <= MAX_HAND - 2 ? 38 : 5;
+  if (key === 'shield') return p.shield ? 4 : 18 + COLLECT.reduce((s, k) => s + p.field[k], 0) * 5;
+  return 0;
+}
+function aiPlay() {
+  if (G.over || G.turn !== 'ai') return;
+  const h = G.ai.hand;
+  let bi = 0, bv = -1, bk = null;
+  h.forEach((k, i) => {
+    if (k === 'joker') return;
+    const v = aiValue(k) + Math.random() * 6;
+    if (v > bv) { bv = v; bi = i; bk = k; }
+  });
+  const j = h.indexOf('joker');
+  if (j >= 0 && (bk === null || bv > 40)) return play('ai', j, bk);   // 좋은 카드가 있으면 조커로 복사
+  play('ai', bi, null);
+}
+
+/* ---------- 화면 ---------- */
+function show(id) { ['start', 'game', 'end'].forEach(s => $(s).classList.toggle('hidden', s !== id)); }
+function fieldHtml(p) {
+  let h = '';
+  for (const k of COLLECT) if (p.field[k]) h += `<span class="chip">${CARDS[k].emo} ${p.field[k]}<small>/${CARDS[k].need}</small></span>`;
+  if (p.shield) h += `<span class="chip">🛡️ ×${p.shield}</span>`;
+  return h || '<span class="empty">아직 낸 카드가 없어요</span>';
+}
+function renderClock() {
+  const m = Math.floor(G.left / 60), s = String(G.left % 60).padStart(2, '0');
+  $('clock').textContent = `${m}:${s}`;
+  $('clock').classList.toggle('hurry', G.left <= 30);
+  const selJoker = G.sel >= 0;
+  $('turnInfo').textContent = G.turn !== 'me' ? '상대 차례…'
+    : selJoker ? '🃏 복사할 카드를 고르세요 (조커를 다시 누르면 취소)'
+    : `내 차례! (${G.turnLeft}초)`;
+}
+function render() {
+  for (const w of ['me', 'ai']) {
+    const p = G[w], el = $(w + 'Score');
+    el.textContent = p.score;
+    if (p.scored) { el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); p.scored = false; }
+    $(w + 'Field').innerHTML = fieldHtml(p);
+  }
+  $('aiHand').textContent = `🂠 ×${G.ai.hand.length}`;
+  $('sideMe').classList.toggle('turn', G.turn === 'me');
+  $('sideAi').classList.toggle('turn', G.turn === 'ai');
+  $('hand').innerHTML = G.me.hand.map((k, i) => {
+    const c = CARDS[k];
+    return `<div class="card ${c.type} ${i === G.sel ? 'sel' : ''} ${G.turn !== 'me' ? 'off' : ''}" data-i="${i}">
+      <div class="emo">${c.emo}</div><div class="nm">${c.name}</div><div class="ds">${c.desc}</div></div>`;
+  }).join('');
+  renderClock();
+}
+$('hand').addEventListener('click', e => {
+  const el = e.target.closest('.card');
+  if (!el || G.over || G.turn !== 'me') return;
+  const i = +el.dataset.i, k = G.me.hand[i];
+  if (G.sel >= 0) {                                   // 조커가 복사할 카드 고르는 중
+    if (i === G.sel) { G.sel = -1; return render(); }
+    if (k === 'joker') return;
+    return play('me', G.sel, k);
+  }
+  if (k === 'joker') {
+    if (G.me.hand.every(x => x === 'joker')) return play('me', i, null);  // 복사할 게 없으면 꽃이 됨
+    G.sel = i; return render();
+  }
+  play('me', i, null);
+});
+
+function endGame() {
+  G.over = true; clearInterval(tick); clearTimeout(aiTimer);
+  const a = G.me.score, b = G.ai.score;
+  $('endTitle').textContent = a > b ? '🏆 승리!' : a < b ? '😭 패배…' : '🤝 무승부';
+  $('endScore').textContent = `나 ${a} : ${b} 상대`;
+  show('end');
+}
+
+$('rules').innerHTML = '<b>📖 규칙</b>' +
+  '<div>⏱️ 번갈아 한 장씩 내고, 시간이 끝났을 때 점수가 높으면 승리!</div>' +
+  Object.values(CARDS).map(c =>
+    `<div>${c.emo} <b>${c.name}</b><span class="tag t-${c.type}">${TYPE_KO[c.type]}</span> ${c.desc}</div>`).join('');
+document.querySelectorAll('[data-min]').forEach(b => b.addEventListener('click', () => startGame(+b.dataset.min)));
+$('again').addEventListener('click', () => startGame(lastMin));
+$('home').addEventListener('click', () => show('start'));
+</script>
+</body>
+</html>
