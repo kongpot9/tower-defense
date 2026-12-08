@@ -9,60 +9,83 @@
   html, body { margin: 0; height: 100%; }
   body {
     font-family: -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
-    background: #14213d; color: #fff; user-select: none; overflow: hidden;
+    background: radial-gradient(ellipse at center, #1d3a2a 0%, #0d1b14 100%); color: #fff; user-select: none; overflow: hidden;
   }
-  #app { max-width: 520px; height: 100%; margin: 0 auto; display: flex; flex-direction: column; padding: 8px; gap: 6px; }
+  #app { max-width: 520px; height: 100%; margin: 0 auto; display: flex; flex-direction: column; padding: 6px; }
   .hidden { display: none !important; }
 
   /* 시작 · 결과 화면 */
-  .screen { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; overflow-y: auto; }
+  .screen { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; overflow-y: auto; padding: 10px; }
   h1 { font-size: 40px; margin: 0; }
   .sub { opacity: .7; font-size: 14px; margin-top: -8px; }
   .btn {
     border: 0; border-radius: 14px; padding: 14px 26px; font-size: 20px; font-weight: 800;
-    color: #14213d; background: #fca311; box-shadow: 0 4px 0 #b36f00; cursor: pointer;
+    color: #14213d; background: #fca311; box-shadow: 0 4px 0 #b36f00; cursor: pointer; font-family: inherit;
   }
   .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #b36f00; }
   .btn.alt { background: #e5e5e5; box-shadow: 0 4px 0 #8d8d8d; }
   .row { display: flex; gap: 12px; }
-  .rules { background: #1f3260; border-radius: 14px; padding: 10px 14px; font-size: 14px; text-align: left; width: 100%; }
+  .rules { background: rgba(0,0,0,.35); border-radius: 14px; padding: 10px 14px; font-size: 14px; text-align: left; width: 100%; }
   .rules div { padding: 3px 0; }
   .tag { font-size: 11px; border-radius: 6px; padding: 1px 6px; margin-left: 4px; font-weight: 700; }
   .t-collect { background: #2a9d8f; } .t-monster { background: #c1121f; } .t-magic { background: #7b2cbf; }
 
-  /* 게임 화면 */
-  #game { flex: 1; display: flex; flex-direction: column; gap: 6px; min-height: 0; }
-  .side { background: #1f3260; border-radius: 14px; padding: 8px 10px; }
-  .side.turn { outline: 3px solid #fca311; }
-  .head { display: flex; justify-content: space-between; align-items: center; font-weight: 800; }
-  .score { font-size: 26px; color: #fca311; }
-  .field { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; min-height: 34px; }
-  .chip { background: #14213d; border-radius: 10px; padding: 5px 9px; font-size: 16px; font-weight: 700; }
-  .chip small { opacity: .6; font-weight: 400; }
-  .empty { opacity: .4; font-size: 13px; padding: 6px 0; }
+  /* 게임판 */
+  #game { flex: 1; display: flex; flex-direction: column; gap: 4px; min-height: 0; }
+  .bar { display: flex; justify-content: space-between; align-items: center; font-weight: 800; padding: 0 4px; font-size: 15px; }
+  .score { font-size: 24px; color: #fca311; }
+  .board { border-radius: 12px; padding: 5px; display: flex; flex-direction: column; gap: 4px; background: rgba(255,255,255,.05); border: 2px solid transparent; }
+  .board.turn { border-color: #fca311; }
+  .zone { display: flex; gap: 4px; align-items: center; }
+  .zlabel { width: 18px; font-size: 13px; text-align: center; flex: none; }
+  .sep { width: 6px; flex: none; }
 
-  #mid { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; }
-  #clock { font-size: 34px; font-weight: 900; font-variant-numeric: tabular-nums; }
+  .slot {
+    flex: 1 1 0; min-width: 0; aspect-ratio: 5 / 7; max-height: 74px; border-radius: 7px;
+    border: 2px dashed rgba(255,255,255,.18); display: flex; flex-direction: column; align-items: center; justify-content: center;
+    position: relative;
+  }
+  .slot.trapz { border-color: rgba(190,140,255,.25); }
+  .slot.filled { border-style: solid; background: #fdf6e3; color: #14213d; border-color: #2a9d8f; }
+  .slot.filled.monster { border-color: #c1121f; }
+  .slot.filled.facedown { background: repeating-linear-gradient(45deg, #5a189a, #5a189a 5px, #7b2cbf 5px, #7b2cbf 10px); border-color: #c77dff; }
+  .slot .emo { font-size: 24px; line-height: 1; }
+  .slot .nm { font-size: 10px; font-weight: 800; }
+  .slot .atk { position: absolute; bottom: 1px; right: 3px; font-size: 10px; font-weight: 900; color: #c1121f; }
+  .slot.ready { box-shadow: 0 0 0 3px #ffd60a; animation: glow 1s infinite alternate; cursor: pointer; }
+  .slot.used { filter: grayscale(.6) brightness(.85); }
+  .slot.sel { transform: translateY(-4px) scale(1.06); box-shadow: 0 0 0 3px #fff; }
+  .slot.target { box-shadow: 0 0 0 3px #ff4d4d; cursor: pointer; }
+  .slot.copyable { box-shadow: 0 0 0 3px #4cc9f0; cursor: pointer; }
+  @keyframes glow { to { box-shadow: 0 0 0 3px #ffd60a, 0 0 12px #ffd60a; } }
+
+  #mid { display: flex; align-items: center; gap: 8px; padding: 0 4px; min-height: 56px; }
+  #clock { font-size: 26px; font-weight: 900; font-variant-numeric: tabular-nums; width: 70px; }
   #clock.hurry { color: #ff5d5d; }
-  #turnInfo { font-size: 14px; font-weight: 700; color: #fca311; height: 18px; }
-  #log { flex: 1; min-height: 0; width: 100%; overflow-y: auto; font-size: 13px; opacity: .85; text-align: center; }
-  #log div { padding: 1px 0; }
-  #log div:first-child { font-size: 15px; font-weight: 700; opacity: 1; }
+  #log { flex: 1; font-size: 12px; line-height: 1.35; overflow: hidden; height: 50px; }
+  #log div:first-child { font-size: 13px; font-weight: 800; color: #ffd60a; }
+  #log div:not(:first-child) { opacity: .65; }
 
-  #hand { display: flex; gap: 5px; justify-content: center; padding: 4px 0 2px; min-height: 104px; }
+  #help { text-align: center; font-size: 13px; font-weight: 700; color: #ffd60a; min-height: 18px; }
+  #bottom { display: flex; gap: 5px; align-items: stretch; }
+  #hand { flex: 1; display: flex; gap: 3px; min-height: 96px; }
   .card {
-    flex: 1 1 0; max-width: 72px; min-width: 0; height: 98px; border-radius: 10px; background: #fff; color: #14213d;
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-    border: 3px solid #2a9d8f; cursor: pointer; transition: transform .12s;
+    flex: 1 1 0; max-width: 62px; min-width: 0; height: 96px; border-radius: 9px; background: #fff; color: #14213d;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+    border: 3px solid #2a9d8f; cursor: pointer; transition: transform .12s; position: relative;
   }
   .card.monster { border-color: #c1121f; } .card.magic { border-color: #7b2cbf; }
-  .card .emo { font-size: 30px; line-height: 1; }
-  .card .nm { font-size: 12px; font-weight: 800; }
-  .card .ds { font-size: 9px; opacity: .7; text-align: center; padding: 0 2px; line-height: 1.15; }
-  .card.sel { transform: translateY(-12px); box-shadow: 0 0 0 3px #fca311; }
-  .card.off { opacity: .45; }
+  .card .emo { font-size: 26px; line-height: 1; }
+  .card .nm { font-size: 11px; font-weight: 800; }
+  .card .ds { font-size: 8.5px; opacity: .7; text-align: center; padding: 0 1px; line-height: 1.15; }
+  .card .atk { position: absolute; top: 2px; right: 4px; font-size: 10px; font-weight: 900; color: #c1121f; }
+  .card.sel { transform: translateY(-10px); box-shadow: 0 0 0 3px #4cc9f0; }
+  .card.off { opacity: .4; }
+  #endTurn { width: 62px; flex: none; border-radius: 12px; border: 0; font-weight: 900; font-size: 14px; font-family: inherit;
+    background: #fca311; color: #14213d; box-shadow: 0 3px 0 #b36f00; cursor: pointer; }
+  #endTurn:disabled { background: #555; color: #999; box-shadow: none; }
   .pop { animation: pop .35s; }
-  @keyframes pop { 0% { transform: scale(1.25); } 100% { transform: scale(1); } }
+  @keyframes pop { 0% { transform: scale(1.4); } 100% { transform: scale(1); } }
 </style>
 </head>
 <body>
@@ -79,20 +102,24 @@
   </div>
 
   <div id="game" class="hidden">
-    <div class="side" id="sideAi">
-      <div class="head"><span>🤖 상대 <small id="aiHand"></small></span><span class="score" id="aiScore">0</span></div>
-      <div class="field" id="aiField"></div>
+    <div class="bar"><span>🤖 상대 <small id="aiInfo" style="opacity:.7"></small></span><span class="score" id="aiScore">0</span></div>
+    <div class="board" id="aiBoard">
+      <div class="zone" id="ai-garden"></div>
+      <div class="zone" id="ai-front"></div>
     </div>
-    <div id="mid">
-      <div id="clock">5:00</div>
-      <div id="turnInfo"></div>
-      <div id="log"></div>
+
+    <div id="mid"><div id="clock">5:00</div><div id="log"></div></div>
+
+    <div class="board" id="meBoard">
+      <div class="zone" id="me-front"></div>
+      <div class="zone" id="me-garden"></div>
     </div>
-    <div class="side" id="sideMe">
-      <div class="head"><span>🙂 나</span><span class="score" id="meScore">0</span></div>
-      <div class="field" id="meField"></div>
+    <div class="bar"><span>🙂 나</span><span class="score" id="meScore">0</span></div>
+    <div id="help"></div>
+    <div id="bottom">
+      <div id="hand"></div>
+      <button id="endTurn">턴<br>종료</button>
     </div>
-    <div id="hand"></div>
   </div>
 
   <div id="end" class="screen hidden">
@@ -109,26 +136,26 @@
 /* ============================================================
    카드 목록 — 여기만 고치면 카드를 추가·수정할 수 있다.
    type : collect(수집) / monster(몬스터) / magic(마법)
-   need : 수집 카드가 몇 장 모이면 점수가 되는지
-   pts  : 그때 얻는 점수
-   w    : 뽑힐 확률 (클수록 자주 나옴)
+   need : 정원에 몇 장 모이면 점수가 되는지,  pts : 그때 얻는 점수
+   atk  : 몬스터 공격력,  w : 뽑힐 확률 (클수록 자주 나옴)
    ============================================================ */
 const CARDS = {
-  flower: { emo: '🌸', name: '꽃',   type: 'collect', need: 5, pts: 1, w: 40, desc: '5장 모으면 1점' },
-  star:   { emo: '⭐', name: '별',   type: 'collect', need: 3, pts: 1, w: 14, desc: '3장 모으면 1점' },
-  joker:  { emo: '🃏', name: '조커', type: 'monster', w: 8,  desc: '손의 다른 카드를 복사' },
-  wolf:   { emo: '🐺', name: '늑대', type: 'monster', w: 10, desc: '상대 수집 카드 2장 먹기' },
-  thief:  { emo: '🦝', name: '도둑', type: 'monster', w: 8,  desc: '상대 수집 카드 1장 훔치기' },
-  magic:  { emo: '✨', name: '마법', type: 'magic',   w: 12, desc: '카드 2장 드로우' },
-  shield: { emo: '🛡️', name: '방패', type: 'magic',   w: 8,  desc: '몬스터 공격 1번 막기' },
+  flower: { emo: '🌸', name: '꽃',   type: 'collect', need: 5, pts: 1, w: 38, desc: '정원에 5장 → 1점' },
+  star:   { emo: '⭐', name: '별',   type: 'collect', need: 3, pts: 1, w: 13, desc: '정원에 3장 → 1점' },
+  joker:  { emo: '🃏', name: '조커', type: 'monster', w: 8,  desc: '필드의 카드 1장을 복사' },
+  wolf:   { emo: '🐺', name: '늑대', type: 'monster', atk: 3, w: 10, desc: '공격해서 카드를 먹는다' },
+  thief:  { emo: '🦝', name: '도둑', type: 'monster', atk: 1, w: 9,  desc: '공격해서 카드를 훔친다' },
+  magic:  { emo: '✨', name: '마법', type: 'magic',   w: 13, desc: '카드 2장 드로우' },
+  shield: { emo: '🛡️', name: '방패', type: 'magic',   w: 9,  desc: '덮어두면 공격 1번 막기' },
 };
-const START_HAND = 4, MAX_HAND = 7, TURN_SEC = 15, AI_DELAY = 1100;
+const GARDEN = 6, FRONT = 3, TRAPS = 2;        // 정원 칸 · 몬스터 칸 · 함정 칸
+const START_HAND = 5, MAX_HAND = 7, TURN_SEC = 25, AI_STEP = 750;
 const TYPE_KO = { collect: '수집', monster: '몬스터', magic: '마법' };
-const COLLECT = Object.keys(CARDS).filter(k => CARDS[k].type === 'collect');
 
 const $ = id => document.getElementById(id);
 let G = null, tick = null, aiTimer = null, lastMin = 5;
 
+/* ---------- 기본 ---------- */
 function drawCard() {
   const total = Object.values(CARDS).reduce((s, c) => s + c.w, 0);
   let r = Math.random() * total;
@@ -136,166 +163,281 @@ function drawCard() {
   return 'flower';
 }
 function newPlayer(name) {
-  const p = { name, score: 0, hand: [], field: {}, shield: 0 };
-  COLLECT.forEach(k => p.field[k] = 0);
+  const p = { name, score: 0, hand: [], garden: [], mons: [], traps: 0, summoned: false };
   for (let i = 0; i < START_HAND; i++) p.hand.push(drawCard());
   return p;
 }
+const foeOf = w => w === 'me' ? 'ai' : 'me';
 function draw(p, n) { for (let i = 0; i < n && p.hand.length < MAX_HAND; i++) p.hand.push(drawCard()); }
-function log(msg) { const d = document.createElement('div'); d.textContent = msg; $('log').prepend(d); }
+function log(msg) {
+  const d = document.createElement('div'); d.textContent = msg; $('log').prepend(d);
+  while ($('log').children.length > 4) $('log').lastChild.remove();
+}
 
 function startGame(min) {
   lastMin = min;
-  G = { me: newPlayer('나'), ai: newPlayer('상대'), left: min * 60, turn: 'me', turnLeft: TURN_SEC, sel: -1, over: false };
+  G = { me: newPlayer('나'), ai: newPlayer('상대'), left: min * 60, turn: null, turnLeft: TURN_SEC, ui: null, over: false };
   $('log').innerHTML = '';
   show('game');
-  log('게임 시작! 카드를 눌러서 내세요');
-  draw(G.me, 1);
   clearInterval(tick); clearTimeout(aiTimer);
   tick = setInterval(onTick, 1000);
+  beginTurn('me');
+  log('카드를 내서 필드에 소환하세요!');
+}
+function beginTurn(who) {
+  G.turn = who; G.turnLeft = TURN_SEC; G.ui = null;
+  const p = G[who];
+  p.summoned = false;
+  p.mons.forEach(m => m.attacked = false);
+  draw(p, 1);
   render();
+  if (who === 'ai') aiTimer = setTimeout(aiStep, AI_STEP + 300);
+}
+function endTurn(who) {
+  if (G.over || G.turn !== who) return;
+  beginTurn(foeOf(who));
 }
 function onTick() {
   if (G.over) return;
   if (--G.left <= 0) return endGame();
-  if (G.turn === 'me' && --G.turnLeft <= 0) {      // 시간 끌기 방지: 자동으로 한 장 냄
-    const i = G.me.hand.findIndex(k => k !== 'joker');
-    play('me', i < 0 ? 0 : i, null);
-  }
+  if (G.turn === 'me' && --G.turnLeft <= 0) { log('⏰ 시간 초과! 턴이 넘어갑니다'); endTurn('me'); }
   renderClock();
 }
 
-/* 카드 한 장 내기. copyKey: 조커가 복사할 카드 */
+/* ---------- 카드 내기 ---------- */
+/* 낼 수 있으면 null, 못 내면 이유를 돌려준다 */
+function cantPlay(p, key) {
+  const c = CARDS[key];
+  if (key === 'shield') return p.traps >= TRAPS ? '함정 칸이 꽉 찼어요' : null;
+  if (c.type === 'magic') return null;
+  if (p.summoned) return '소환은 한 턴에 1번!';
+  if (key === 'joker') return fieldCards().length ? null : '복사할 카드가 필드에 없어요';
+  if (c.type === 'collect') return p.garden.length >= GARDEN ? '정원이 꽉 찼어요' : null;
+  return p.mons.length >= FRONT ? '몬스터 칸이 꽉 찼어요' : null;
+}
+/* 필드에 있는 (복사할 수 있는) 모든 카드 */
+function fieldCards() {
+  const out = [];
+  for (const w of ['me', 'ai']) {
+    G[w].garden.forEach(k => out.push(k));
+    G[w].mons.forEach(m => out.push(m.key));
+  }
+  return out;
+}
 function play(who, idx, copyKey) {
-  if (G.over || G.turn !== who) return;
-  const p = G[who], foe = G[who === 'me' ? 'ai' : 'me'];
-  let key = p.hand.splice(idx, 1)[0];
+  const p = G[who], key = p.hand[idx], c = CARDS[key];
+  if (G.over || G.turn !== who || cantPlay(p, key)) return false;
   if (key === 'joker') {
-    key = copyKey && copyKey !== 'joker' ? copyKey : 'flower';
-    log(`${p.name}: 🃏 조커가 ${CARDS[key].emo} ${CARDS[key].name}(으)로 변신!`);
-  }
-  effect(key, p, foe);
-  G.sel = -1;
-  G.turn = who === 'me' ? 'ai' : 'me';
-  G.turnLeft = TURN_SEC;
-  draw(G[G.turn], 1);
-  render();
-  if (G.turn === 'ai') aiTimer = setTimeout(aiPlay, AI_DELAY);
-}
-
-function effect(key, p, foe) {
-  const c = CARDS[key];
-  if (c.type === 'collect') {
-    addCollect(p, key, 1);
-    log(`${p.name}: ${c.emo} ${c.name}`);
-  } else if (key === 'magic') {
-    draw(p, 2); log(`${p.name}: ✨ 마법! 카드 2장 드로우`);
-  } else if (key === 'shield') {
-    p.shield++; log(`${p.name}: 🛡️ 방패를 세웠다`);
-  } else if (key === 'wolf' || key === 'thief') {
-    if (foe.shield > 0) { foe.shield--; return log(`${p.name}: ${c.emo} ${c.name} → 🛡️ 방패에 막혔다!`); }
-    const n = key === 'wolf' ? 2 : 1;
-    let got = '';
-    for (let i = 0; i < n; i++) {
-      const t = richest(foe);
-      if (!t) break;
-      foe.field[t]--; got += CARDS[t].emo;
-      if (key === 'thief') addCollect(p, t, 1);
+    const cc = CARDS[copyKey];
+    if (!cc || copyKey === 'joker') return false;
+    if (cc.type === 'collect' ? p.garden.length >= GARDEN : p.mons.length >= FRONT) {
+      if (who === 'me') log(cc.type === 'collect' ? '정원이 꽉 찼어요' : '몬스터 칸이 꽉 찼어요');
+      return false;
     }
-    log(got ? `${p.name}: ${c.emo} ${c.name}${key === 'wolf' ? '가' : '이'} ${got} ${key === 'wolf' ? '먹어치웠다' : '훔쳤다'}!`
-            : `${p.name}: ${c.emo} ${c.name}… 가져갈 게 없다`);
+    p.hand.splice(idx, 1);
+    log(`${p.name}: 🃏 조커 소환 → ${cc.emo} ${cc.name}(으)로 변신!`);
+    summon(p, copyKey);
+  } else {
+    p.hand.splice(idx, 1);
+    if (key === 'magic') { draw(p, 2); log(`${p.name}: ✨ 마법 발동! 카드 2장 드로우`); }
+    else if (key === 'shield') { p.traps++; log(`${p.name}: 카드 1장을 뒤집어 덮었다…`); }
+    else { log(`${p.name}: ${c.emo} ${c.name} 소환!`); summon(p, key); }
   }
+  G.ui = null;
+  render();
+  return true;
 }
-function addCollect(p, key, n) {
-  p.field[key] += n;
+function summon(p, key) {
+  p.summoned = true;
+  if (CARDS[key].type === 'collect') { p.garden.push(key); checkGarden(p, key); }
+  else p.mons.push({ key, atk: CARDS[key].atk, attacked: false });
+}
+function checkGarden(p, key) {
   const c = CARDS[key];
-  while (p.field[key] >= c.need) {
-    p.field[key] -= c.need; p.score += c.pts;
-    log(`🎉 ${p.name}: ${c.emo}×${c.need} 완성! +${c.pts}점`);
-    p.scored = true;
-  }
-}
-/* 완성에 가장 가까운(가장 아까운) 수집 카드 종류 */
-function richest(p) {
-  let best = null, bv = 0;
-  for (const k of COLLECT) { const v = p.field[k] / CARDS[k].need; if (p.field[k] > 0 && v > bv) { bv = v; best = k; } }
-  return best;
+  if (p.garden.filter(k => k === key).length < c.need) return;
+  let n = c.need;
+  p.garden = p.garden.filter(k => !(k === key && n-- > 0));
+  p.score += c.pts; p.scored = true;
+  log(`🎉 ${p.name}: ${c.emo}×${c.need} 완성! +${c.pts}점`);
 }
 
-/* ---------- 컴퓨터 상대 ---------- */
-function aiValue(key) {
-  const p = G.ai, foe = G.me, c = CARDS[key];
-  const foeHas = COLLECT.reduce((s, k) => s + foe.field[k], 0);
-  if (c.type === 'collect') return p.field[key] + 1 >= c.need ? 100 : 20 + (p.field[key] + 1) / c.need * 20;
-  if (key === 'wolf')  return foe.shield ? 12 : foeHas >= 2 ? 45 + foeHas * 3 : foeHas ? 22 : 1;
-  if (key === 'thief') return foe.shield ? 12 : foeHas ? 42 + foeHas * 2 : 1;
-  if (key === 'magic') return p.hand.length <= MAX_HAND - 2 ? 38 : 5;
-  if (key === 'shield') return p.shield ? 4 : 18 + COLLECT.reduce((s, k) => s + p.field[k], 0) * 5;
-  return 0;
+/* ---------- 공격 ---------- */
+function attack(who, mi, zone, ti) {
+  const p = G[who], foe = G[foeOf(who)], m = p.mons[mi];
+  if (G.over || G.turn !== who || !m || m.attacked) return;
+  m.attacked = true; G.ui = null;
+  const mc = CARDS[m.key];
+  if (foe.traps > 0) {
+    foe.traps--;
+    log(`${foe.name}: 🛡️ 함정 발동! ${mc.emo} ${mc.name}의 공격을 막았다`);
+    return render();
+  }
+  if (zone === 'garden') {
+    const k = foe.garden.splice(ti, 1)[0], tc = CARDS[k];
+    if (m.key === 'thief' && p.garden.length < GARDEN) {
+      p.garden.push(k);
+      log(`${p.name}: 🦝 도둑이 ${tc.emo} ${tc.name}을(를) 훔쳤다!`);
+      checkGarden(p, k);
+    } else log(`${p.name}: ${mc.emo} ${mc.name}이(가) ${tc.emo} ${tc.name}을(를) 먹어치웠다!`);
+  } else {
+    const t = foe.mons[ti], tc = CARDS[t.key];
+    if (m.atk > t.atk) { foe.mons.splice(ti, 1); log(`${p.name}: ${mc.emo}(${m.atk}) vs ${tc.emo}(${t.atk}) → ${tc.name} 격파!`); }
+    else if (m.atk < t.atk) { p.mons.splice(mi, 1); log(`${p.name}: ${mc.emo}(${m.atk}) vs ${tc.emo}(${t.atk}) → 반격당해 ${mc.name} 쓰러짐!`); }
+    else { foe.mons.splice(ti, 1); p.mons.splice(mi, 1); log(`${p.name}: ${mc.emo} vs ${tc.emo} → 둘 다 쓰러졌다!`); }
+  }
+  render();
 }
-function aiPlay() {
+
+/* ---------- 컴퓨터 상대 (한 번에 한 동작씩) ---------- */
+function aiStep() {
   if (G.over || G.turn !== 'ai') return;
-  const h = G.ai.hand;
-  let bi = 0, bv = -1, bk = null;
-  h.forEach((k, i) => {
-    if (k === 'joker') return;
-    const v = aiValue(k) + Math.random() * 6;
-    if (v > bv) { bv = v; bi = i; bk = k; }
-  });
-  const j = h.indexOf('joker');
-  if (j >= 0 && (bk === null || bv > 40)) return play('ai', j, bk);   // 좋은 카드가 있으면 조커로 복사
-  play('ai', bi, null);
+  if (aiAct()) aiTimer = setTimeout(aiStep, AI_STEP);
+  else endTurn('ai');
+}
+function aiAct() {
+  const p = G.ai, foe = G.me, h = p.hand;
+  const idx = k => h.indexOf(k);
+  // 1) 마법: 손패가 적으면 드로우, 지킬 게 있으면 방패
+  if (idx('magic') >= 0 && h.length <= 5) return play('ai', idx('magic'));
+  if (idx('shield') >= 0 && p.traps < 1 && (p.garden.length >= 2 || foe.mons.length)) return play('ai', idx('shield'));
+  // 2) 소환 (한 번)
+  if (!p.summoned) {
+    const opts = [];
+    h.forEach((k, i) => {
+      if (k === 'joker') {
+        if (cantPlay(p, k)) return;
+        new Set(fieldCards()).forEach(ck => { if (ck !== 'joker') opts.push({ i, copy: ck, v: aiValue(ck) + 2 }); });
+      } else if (CARDS[k].type !== 'magic' && !cantPlay(p, k)) opts.push({ i, v: aiValue(k) });
+    });
+    opts.sort((a, b) => b.v - a.v);
+    for (const o of opts) if (play('ai', o.i, o.copy)) return true;
+  }
+  // 3) 공격
+  for (let mi = 0; mi < p.mons.length; mi++) {
+    const m = p.mons[mi];
+    if (m.attacked) continue;
+    const weak = foe.mons.map((t, i) => ({ t, i })).filter(o => o.t.atk < m.atk).sort((a, b) => b.t.atk - a.t.atk)[0];
+    if (weak) { attack('ai', mi, 'mon', weak.i); return true; }
+    if (foe.garden.length) { attack('ai', mi, 'garden', bestTarget(foe)); return true; }
+    m.attacked = true;                                           // 칠 게 없으면 쉰다
+  }
+  return false;
+}
+function aiValue(k) {
+  const p = G.ai, c = CARDS[k], foe = G.me;
+  if (c.type === 'collect') {
+    const have = p.garden.filter(x => x === k).length;
+    return have + 1 >= c.need ? 100 : 20 + (have + 1) / c.need * 25;
+  }
+  return 30 + c.atk * 6 + (foe.garden.length + foe.mons.length) * 3;
+}
+/* 완성에 가장 가까운 상대 정원 카드 */
+function bestTarget(foe) {
+  let best = 0, bv = -1;
+  foe.garden.forEach((k, i) => { const v = foe.garden.filter(x => x === k).length / CARDS[k].need; if (v > bv) { bv = v; best = i; } });
+  return best;
 }
 
 /* ---------- 화면 ---------- */
 function show(id) { ['start', 'game', 'end'].forEach(s => $(s).classList.toggle('hidden', s !== id)); }
-function fieldHtml(p) {
-  let h = '';
-  for (const k of COLLECT) if (p.field[k]) h += `<span class="chip">${CARDS[k].emo} ${p.field[k]}<small>/${CARDS[k].need}</small></span>`;
-  if (p.shield) h += `<span class="chip">🛡️ ×${p.shield}</span>`;
-  return h || '<span class="empty">아직 낸 카드가 없어요</span>';
+function cardFace(key, atk) {
+  const c = CARDS[key];
+  return `<div class="emo">${c.emo}</div><div class="nm">${c.name}</div>${atk != null ? `<div class="atk">⚔${atk}</div>` : ''}`;
+}
+function slot(w, zone, i, inner, cls) { return `<div class="slot ${cls}" data-w="${w}" data-zone="${zone}" data-i="${i}">${inner}</div>`; }
+
+function renderBoard(w) {
+  const p = G[w], ui = G.ui, myTurn = G.turn === 'me';
+  // 정원
+  let g = '<span class="zlabel">🌱</span>';
+  for (let i = 0; i < GARDEN; i++) {
+    const k = p.garden[i];
+    let cls = k ? 'filled collect' : '';
+    if (k && ui?.type === 'attack' && w === 'ai') cls += ' target';
+    if (k && ui?.type === 'joker') cls += ' copyable';
+    g += slot(w, 'garden', i, k ? cardFace(k) : '', cls);
+  }
+  $(w + '-garden').innerHTML = g;
+  // 몬스터 + 함정
+  let f = '<span class="zlabel">⚔️</span>';
+  for (let i = 0; i < FRONT; i++) {
+    const m = p.mons[i];
+    let cls = m ? 'filled monster' : '';
+    if (m && w === 'me' && myTurn) {
+      if (ui?.type === 'attack' && ui.mi === i) cls += ' sel';
+      else if (!m.attacked && !ui) cls += ' ready';
+      else if (m.attacked) cls += ' used';
+    }
+    if (m && ui?.type === 'attack' && w === 'ai') cls += ' target';
+    if (m && ui?.type === 'joker') cls += ' copyable';
+    f += slot(w, 'mon', i, m ? cardFace(m.key, m.atk) : '', cls);
+  }
+  f += '<span class="sep"></span>';
+  for (let i = 0; i < TRAPS; i++) {
+    const on = i < p.traps;
+    f += slot(w, 'trap', i, on && w === 'me' ? '<div class="emo">🛡️</div>' : '', 'trapz' + (on ? ' filled facedown' : ''));
+  }
+  $(w + '-front').innerHTML = f;
 }
 function renderClock() {
   const m = Math.floor(G.left / 60), s = String(G.left % 60).padStart(2, '0');
   $('clock').textContent = `${m}:${s}`;
   $('clock').classList.toggle('hurry', G.left <= 30);
-  const selJoker = G.sel >= 0;
-  $('turnInfo').textContent = G.turn !== 'me' ? '상대 차례…'
-    : selJoker ? '🃏 복사할 카드를 고르세요 (조커를 다시 누르면 취소)'
-    : `내 차례! (${G.turnLeft}초)`;
+  const ui = G.ui, me = G.me;
+  $('help').textContent = G.turn !== 'me' ? '🤖 상대 차례…'
+    : ui?.type === 'joker' ? '🃏 복사할 필드 카드를 누르세요 (조커 다시 누르면 취소)'
+    : ui?.type === 'attack' ? '⚔️ 공격할 상대 카드를 누르세요 (다시 누르면 취소)'
+    : `내 차례 ${G.turnLeft}초 · ${me.summoned ? '소환 완료' : '소환 1번 가능'}${me.mons.some(m => !m.attacked) ? ' · 빛나는 몬스터로 공격!' : ''}`;
 }
 function render() {
+  if (!G) return;
   for (const w of ['me', 'ai']) {
-    const p = G[w], el = $(w + 'Score');
-    el.textContent = p.score;
-    if (p.scored) { el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); p.scored = false; }
-    $(w + 'Field').innerHTML = fieldHtml(p);
+    const el = $(w + 'Score');
+    el.textContent = G[w].score;
+    if (G[w].scored) { el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); G[w].scored = false; }
+    renderBoard(w);
   }
-  $('aiHand').textContent = `🂠 ×${G.ai.hand.length}`;
-  $('sideMe').classList.toggle('turn', G.turn === 'me');
-  $('sideAi').classList.toggle('turn', G.turn === 'ai');
+  $('aiInfo').textContent = `손패 🂠×${G.ai.hand.length}`;
+  $('meBoard').classList.toggle('turn', G.turn === 'me');
+  $('aiBoard').classList.toggle('turn', G.turn === 'ai');
+  $('endTurn').disabled = G.turn !== 'me';
   $('hand').innerHTML = G.me.hand.map((k, i) => {
-    const c = CARDS[k];
-    return `<div class="card ${c.type} ${i === G.sel ? 'sel' : ''} ${G.turn !== 'me' ? 'off' : ''}" data-i="${i}">
-      <div class="emo">${c.emo}</div><div class="nm">${c.name}</div><div class="ds">${c.desc}</div></div>`;
+    const c = CARDS[k], picking = G.ui?.type === 'joker' && G.ui.hi === i;
+    const off = G.turn !== 'me' || (cantPlay(G.me, k) && !picking);
+    return `<div class="card ${c.type} ${picking ? 'sel' : ''} ${off ? 'off' : ''}" data-i="${i}">
+      ${c.atk ? `<div class="atk">⚔${c.atk}</div>` : ''}<div class="emo">${c.emo}</div><div class="nm">${c.name}</div><div class="ds">${c.desc}</div></div>`;
   }).join('');
   renderClock();
 }
+
+/* ---------- 터치 ---------- */
 $('hand').addEventListener('click', e => {
   const el = e.target.closest('.card');
   if (!el || G.over || G.turn !== 'me') return;
   const i = +el.dataset.i, k = G.me.hand[i];
-  if (G.sel >= 0) {                                   // 조커가 복사할 카드 고르는 중
-    if (i === G.sel) { G.sel = -1; return render(); }
-    if (k === 'joker') return;
-    return play('me', G.sel, k);
-  }
-  if (k === 'joker') {
-    if (G.me.hand.every(x => x === 'joker')) return play('me', i, null);  // 복사할 게 없으면 꽃이 됨
-    G.sel = i; return render();
-  }
-  play('me', i, null);
+  if (G.ui?.type === 'joker' && G.ui.hi === i) { G.ui = null; return render(); }
+  const why = cantPlay(G.me, k);
+  if (why) { log(why); return render(); }
+  if (k === 'joker') { G.ui = { type: 'joker', hi: i }; return render(); }
+  play('me', i);
 });
+$('game').addEventListener('click', e => {
+  const el = e.target.closest('.slot');
+  if (!el || G.over || G.turn !== 'me') return;
+  const w = el.dataset.w, zone = el.dataset.zone, i = +el.dataset.i, ui = G.ui;
+  if (ui?.type === 'joker') {
+    const key = zone === 'garden' ? G[w].garden[i] : zone === 'mon' ? G[w].mons[i]?.key : null;
+    if (key) play('me', ui.hi, key);
+    return;
+  }
+  if (ui?.type === 'attack') {
+    if (w === 'me' && zone === 'mon' && i === ui.mi) { G.ui = null; return render(); }
+    if (w === 'ai' && (zone === 'garden' ? G.ai.garden[i] : zone === 'mon' ? G.ai.mons[i] : null)) attack('me', ui.mi, zone, i);
+    return;
+  }
+  if (w === 'me' && zone === 'mon' && G.me.mons[i] && !G.me.mons[i].attacked) { G.ui = { type: 'attack', mi: i }; render(); }
+});
+$('endTurn').addEventListener('click', () => endTurn('me'));
 
 function endGame() {
   G.over = true; clearInterval(tick); clearTimeout(aiTimer);
@@ -306,9 +448,13 @@ function endGame() {
 }
 
 $('rules').innerHTML = '<b>📖 규칙</b>' +
-  '<div>⏱️ 번갈아 한 장씩 내고, 시간이 끝났을 때 점수가 높으면 승리!</div>' +
+  '<div>⏱️ 시간이 끝났을 때 점수가 높으면 승리!</div>' +
+  '<div>🌱 <b>정원</b>(6칸)에 같은 카드를 모으면 점수</div>' +
+  '<div>⚔️ <b>몬스터</b>(3칸)는 매 턴 상대 카드를 공격 (공격력 높은 쪽이 이김)</div>' +
+  '<div>🔮 <b>함정</b>(2칸)에 방패를 덮어두면 공격을 막음</div>' +
+  '<div>👉 한 턴에: 카드 1장 뽑기 → 소환 1번 → 마법은 마음껏 → 공격 → 턴 종료</div>' +
   Object.values(CARDS).map(c =>
-    `<div>${c.emo} <b>${c.name}</b><span class="tag t-${c.type}">${TYPE_KO[c.type]}</span> ${c.desc}</div>`).join('');
+    `<div>${c.emo} <b>${c.name}</b><span class="tag t-${c.type}">${TYPE_KO[c.type]}${c.atk ? ' ⚔' + c.atk : ''}</span> ${c.desc}</div>`).join('');
 document.querySelectorAll('[data-min]').forEach(b => b.addEventListener('click', () => startGame(+b.dataset.min)));
 $('again').addEventListener('click', () => startGame(lastMin));
 $('home').addEventListener('click', () => show('start'));
